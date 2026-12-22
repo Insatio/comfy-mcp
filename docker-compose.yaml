@@ -1,0 +1,39 @@
+# comfy-mcp next to an existing ComfyUI container.
+#
+#   cp .env.docker.example .env.docker
+#   docker compose --env-file .env.docker up -d
+#
+# The container reads .env.docker directly; --env-file fills in the ${...}
+# values below. It joins ComfyUI's network to reach it by container name.
+
+services:
+  comfy-mcp:
+    build: .
+    image: comfy-mcp:latest
+    container_name: comfy-mcp
+    restart: unless-stopped
+    env_file:
+      - .env.docker
+    environment:
+      # Pinned to the container layout; these win over .env.docker.
+      MCP_TRANSPORT: http
+      MCP_HOST: 0.0.0.0
+      MCP_PORT: "8000"
+      COMFY_MCP_OUTPUT_DIR: /data/outputs
+    ports:
+      # Bound to localhost: the MCP endpoint has no auth of its own.
+      - "${MCP_BIND:-127.0.0.1}:${MCP_HOST_PORT:-8000}:8000"
+    volumes:
+      - uv-cache:/home/app/.cache/uv
+      - outputs:/data/outputs
+    networks:
+      - comfy
+
+networks:
+  comfy:
+    name: ${COMFY_NETWORK:-comfyui}
+    external: true
+
+volumes:
+  uv-cache:
+  outputs:

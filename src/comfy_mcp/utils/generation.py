@@ -6,6 +6,7 @@ import base64
 import json
 import mimetypes
 from pathlib import Path
+from urllib.parse import urlencode
 
 from fastmcp.dependencies import Progress
 from fastmcp.exceptions import ToolError
@@ -14,7 +15,7 @@ from fastmcp.tools import ToolResult
 from mcp.types import ImageContent, TextContent
 from pydantic import BaseModel, Field
 
-from comfy_mcp.config.constants import PROGRESS_TOTAL
+from comfy_mcp.config.constants import PROGRESS_TOTAL, VIEW_PATH
 from comfy_mcp.config.settings import get_settings
 from comfy_mcp.utils.comfy_client import ComfyClient, OutputFile, ProgressEvent
 from comfy_mcp.utils.workflows import Workflow, node_title
@@ -23,7 +24,10 @@ from comfy_mcp.utils.workflows import Workflow, node_title
 class OutputFileInfo(BaseModel):
     ref: str = Field(description="Pass this to another tool's image/video field to chain.")
     node: str | None = Field(description="Title of the ComfyUI node that saved it.")
-    local_path: str = Field(description="Where the file was downloaded on this machine.")
+    local_path: str = Field(description="Where the MCP server saved its copy.")
+    url: str | None = Field(
+        default=None, description="Browser link to the file on ComfyUI, if a public URL is set."
+    )
     mime_type: str
     bytes: int
 
@@ -75,6 +79,13 @@ async def resolve_input(client: ComfyClient, value: str) -> str:
     return value
 
 
+def _public_link(out: OutputFile) -> str | None:
+    base = get_settings().public_url
+    if not base:
+        return None
+    return f"{base.rstrip('/')}{VIEW_PATH}?{urlencode(out.view_params)}"
+
+
 async def _save(client: ComfyClient, out: OutputFile) -> tuple[Path, bytes]:
     data = await client.download(out)
     dest = get_settings().output_dir / out.subfolder / out.filename
@@ -106,6 +117,7 @@ async def run_workflow(
             ref=out.ref,
             node=node_title(workflow, out.node_id),
             local_path=str(path),
+            url=_public_link(out),
             mime_type=mime,
             bytes=len(data),
         ))

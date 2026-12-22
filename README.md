@@ -30,6 +30,40 @@ token must also be added to an Access policy for the app (action: **Service Auth
 
 Claude Code: `claude mcp add comfy -- uv --directory /path/to/comfy-mcp run comfy-mcp`
 
+### Flags
+
+Flags override env vars / `.env`:
+
+| Flag | Env | Purpose |
+|---|---|---|
+| `-t/--transport` | `MCP_TRANSPORT` | `stdio` (default) or `http` (implied by `--port`) |
+| `--host`, `-p/--port`, `--path` | `MCP_HOST`, `MCP_PORT`, `MCP_PATH` | HTTP bind (default `127.0.0.1:8000/mcp`) |
+| `-u/--comfy-url` | `COMFY_URL` | ComfyUI the server talks to |
+| `-H/--public-url` | `COMFY_PUBLIC_URL` | browser-reachable ComfyUI; outputs get a `url` link |
+| `-o/--output-dir` | `COMFY_MCP_OUTPUT_DIR` | where outputs are saved |
+
+A local ComfyUI needs no auth: `comfy-mcp -u http://127.0.0.1:8188`.
+
+### Docker
+
+The image builds nothing. On start it runs `uvx` against this repo (`COMFY_MCP_REF`, default `main`) and passes flags through:
+
+```sh
+docker build -t comfy-mcp .
+docker run --network <comfy-net> -p 8000:8000 \
+  -v comfy-mcp-uv:/home/app/.cache/uv -v comfy-mcp-out:/data/outputs \
+  comfy-mcp -u http://comfyui-cu130:8188 -H https://comfy.insat.io
+```
+
+Set `-e GITHUB_TOKEN=...` if the repo is private. `/health` serves the healthcheck.
+
+Or with compose, which joins the existing ComfyUI network (`COMFY_NETWORK`):
+
+```sh
+cp .env.docker.example .env.docker   # edit as needed
+docker compose --env-file .env.docker up -d
+```
+
 ## Layout
 
 ```

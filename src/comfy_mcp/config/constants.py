@@ -13,6 +13,14 @@ DEFAULT_OUTPUT_DIR: Path = user_data_path("comfy-mcp") / "outputs"
 DEFAULT_JOB_TIMEOUT_S = 1800.0
 DEFAULT_ENV_FILE = ".env"
 
+# ------------------------------------------------------------------ MCP transport
+
+DEFAULT_MCP_TRANSPORT = "stdio"
+DEFAULT_MCP_HOST = "127.0.0.1"
+DEFAULT_MCP_PORT = 8000
+DEFAULT_MCP_PATH = "/mcp"
+HEALTH_PATH = "/health"
+
 # ------------------------------------------------------------- ComfyUI transport
 
 HTTP_TIMEOUT_S = 60.0
@@ -21,6 +29,7 @@ HTTP_CONNECT_TIMEOUT_S = 15.0
 WS_OPEN_TIMEOUT_S = 15.0
 POLL_INTERVAL_S = 2.0  # /history polling when the websocket is unavailable
 POLL_STATUS_EVERY_S = 10.0  # how often polling also checks /queue for a status message
+VIEW_PATH = "/view"  # ComfyUI endpoint that serves output files
 UPLOAD_SUBFOLDER = "mcp"  # subfolder of ComfyUI's input/ for files we upload
 
 CF_ACCESS_LOGIN_HOST = "cloudflareaccess.com"

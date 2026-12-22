@@ -27,6 +27,7 @@ from comfy_mcp.config.constants import (
     PROGRESS_STARTED,
     SAMPLER_CLASSES,
     UPLOAD_SUBFOLDER,
+    VIEW_PATH,
     WS_OPEN_TIMEOUT_S,
 )
 from comfy_mcp.config.settings import Settings
@@ -54,6 +55,11 @@ class OutputFile:
         """Annotated name ComfyUI loaders accept, e.g. 'video/x_00001_.mp4 [output]'."""
         name = f"{self.subfolder}/{self.filename}" if self.subfolder else self.filename
         return f"{name} [{self.type}]"
+
+    @property
+    def view_params(self) -> dict[str, str]:
+        """Query parameters for ComfyUI's /view endpoint."""
+        return {"filename": self.filename, "subfolder": self.subfolder, "type": self.type}
 
 
 @dataclass
@@ -188,8 +194,8 @@ class ComfyClient:
     async def download(self, out: OutputFile) -> bytes:
         resp = await self._request(
             "GET",
-            "/view",
-            params={"filename": out.filename, "subfolder": out.subfolder, "type": out.type},
+            VIEW_PATH,
+            params=out.view_params,
             timeout=httpx.Timeout(HTTP_TRANSFER_TIMEOUT_S, connect=HTTP_CONNECT_TIMEOUT_S),
         )
         return resp.content
