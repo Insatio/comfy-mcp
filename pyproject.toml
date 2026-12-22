@@ -1,0 +1,23 @@
+[project]
+name = "comfy-mcp"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Ryan Fong", email = "rfong7@csuchico.edu" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "fastmcp[tasks]>=4.2.11",
+    "httpx2>=2.18.1",
+    "platformdirs>=4.16.0",
+    "pydantic-settings>=2.16.4",
+    "websockets>=17.4",
+]
+
+[project.scripts]
+comfy-mcp = "comfy_mcp:main"
+
+[build-system]
+requires = ["uv_build>=0.11.32,<0.12.0"]
+build-backend = "uv_build"

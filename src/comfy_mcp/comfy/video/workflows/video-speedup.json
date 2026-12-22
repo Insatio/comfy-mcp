@@ -1,0 +1,65 @@
+{
+  "1": {
+    "inputs": {
+      "file": "video/idle_loop_00002_.mp4 [output]",
+      "video-preview": ""
+    },
+    "class_type": "LoadVideo",
+    "_meta": {
+      "title": "Load Video (put the file in ComfyUI input/)"
+    }
+  },
+  "2": {
+    "inputs": {
+      "video": [
+        "1",
+        0
+      ]
+    },
+    "class_type": "GetVideoComponents",
+    "_meta": {
+      "title": "Get Video Components"
+    }
+  },
+  "3": {
+    "inputs": {
+      "value": 60
+    },
+    "class_type": "PrimitiveFloat",
+    "_meta": {
+      "title": "Output FPS (source is 16: 32 = 2x speed, 48 = 3x)"
+    }
+  },
+  "4": {
+    "inputs": {
+      "fps": [
+        "3",
+        0
+      ],
+      "bit_depth": 8,
+      "images": [
+        "2",
+        0
+      ]
+    },
+    "class_type": "CreateVideo",
+    "_meta": {
+      "title": "Create Video (sped up, audio dropped)"
+    }
+  },
+  "5": {
+    "inputs": {
+      "filename_prefix": "video/speedup",
+      "format": "auto",
+      "codec": "auto",
+      "video": [
+        "4",
+        0
+      ]
+    },
+    "class_type": "SaveVideo",
+    "_meta": {
+      "title": "Save Video"
+    }
+  }
+}
